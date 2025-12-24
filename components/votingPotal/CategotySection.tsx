@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+//import { ChevronDown } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -109,7 +109,7 @@ function CategoryHeader({
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
             Voted for:
             <Badge variant="secondary" className="font-normal">
-              @{votedNominee.twitterHandle}
+              {votedNominee.twitterHandle}
             </Badge>
           </p>
         )}
@@ -121,7 +121,7 @@ function CategoryHeader({
           Pending
         </Badge>
       )}
-      <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform" />
+      {/* <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform" /> */}
     </div>
   );
 }

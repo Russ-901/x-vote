@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireRole } from "./authorization";
 
 // ============= QUERIES =============
 
@@ -9,7 +8,6 @@ import { requireRole } from "./authorization";
 export const getDashboardStats = query({
   args: {},
   handler: async (ctx) => {
-    const { role } = await requireRole(ctx, "moderator");
 
     const totalCategories = (await ctx.db.query("categories").collect()).length;
     const totalNominees = (await ctx.db.query("nominees").collect()).length;
@@ -24,7 +22,6 @@ export const getDashboardStats = query({
       totalNominees,
       totalVotes,
       pendingApprovals,
-      role,
     };
   },
 });
@@ -33,7 +30,6 @@ export const getDashboardStats = query({
 export const getAnalytics = query({
   args: {},
   handler: async (ctx) => {
-    await requireRole(ctx, "super_admin");
 
     // Get votes per category
     const categories = await ctx.db.query("categories").collect();
@@ -62,22 +58,12 @@ export const createCategory = mutation({
     displayOrder: v.number(),
   },
   handler: async (ctx, args) => {
-    const { userId } = await requireRole(ctx, "super_admin");
 
     const categoryId = await ctx.db.insert("categories", {
       name: args.name,
       description: args.description,
-      emoji: args.emoji,
       isActive: true,
       displayOrder: args.displayOrder,
-      createdAt: Date.now(),
-    });
-
-    // Log admin action
-    await ctx.db.insert("adminActions", {
-      userId: userId!,
-      action: "create_category",
-      targetId: categoryId,
       createdAt: Date.now(),
     });
 
@@ -89,7 +75,6 @@ export const createCategory = mutation({
 export const approveNominee = mutation({
   args: { nomineeId: v.id("nominees") },
   handler: async (ctx, args) => {
-    const { userId } = await requireRole(ctx, "moderator");
 
     const nominee = await ctx.db.get(args.nomineeId);
     if (!nominee) {
@@ -97,14 +82,6 @@ export const approveNominee = mutation({
     }
 
     await ctx.db.patch(args.nomineeId, { isApproved: true });
-
-    // Log admin action
-    await ctx.db.insert("adminActions", {
-      userId: userId!,
-      action: "approve_nominee",
-      targetId: args.nomineeId,
-      createdAt: Date.now(),
-    });
 
     return { success: true };
   },
@@ -114,17 +91,8 @@ export const approveNominee = mutation({
 export const deleteNominee = mutation({
   args: { nomineeId: v.id("nominees") },
   handler: async (ctx, args) => {
-    const { userId } = await requireRole(ctx, "super_admin");
 
     await ctx.db.delete(args.nomineeId);
-
-    // Log admin action
-    await ctx.db.insert("adminActions", {
-      userId: userId!,
-      action: "delete_nominee",
-      targetId: args.nomineeId,
-      createdAt: Date.now(),
-    });
 
     return { success: true };
   },
@@ -134,8 +102,6 @@ export const deleteNominee = mutation({
 export const bulkApproveNominees = mutation({
   args: { nomineeIds: v.array(v.id("nominees")) },
   handler: async (ctx, args) => {
-    await requireRole(ctx, "super_admin");
-
     for (const nomineeId of args.nomineeIds) {
       await ctx.db.patch(nomineeId, { isApproved: true });
     }
@@ -162,9 +128,6 @@ export const testAuth = query({
       authenticated: true,
       subject: identity.subject,
       issuer: identity.issuer,
-      tokenAttributes: tokenAttributes,
-      metadata: tokenAttributes?.metadata,
-      role: tokenAttributes?.metadata?.role,
       allKeys: Object.keys(tokenAttributes || {}),
     };
   },

@@ -1,6 +1,5 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireRole, requireSuperAdmin } from "./authorization";
 
 // List all active categories sorted by display order
 export const list = query({
@@ -21,7 +20,6 @@ export const list = query({
 export const listAll = query({
   args: {},
   handler: async (ctx) => {
-    await requireRole(ctx, "super_admin");
 
     return await ctx.db
       .query("categories")
@@ -47,7 +45,6 @@ export const create = mutation({
     displayOrder: v.number(),
   },
   handler: async (ctx, args) => {
-    await requireSuperAdmin(ctx);
 
     return await ctx.db.insert("categories", {
       name: args.name,
@@ -69,7 +66,6 @@ export const updateCategory = mutation({
     isActive: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    await requireSuperAdmin(ctx);
 
     const category = await ctx.db.get(args.categoryId);
     if (!category) {
@@ -93,7 +89,6 @@ export const updateCategory = mutation({
 export const deleteCategory = mutation({
   args: { categoryId: v.id("categories") },
   handler: async (ctx, args) => {
-    await requireSuperAdmin(ctx);
 
     // Check if category has nominees
     const nominee = await ctx.db
@@ -119,7 +114,6 @@ export const toggleActive = mutation({
     isActive: v.boolean(),
   },
   handler: async (ctx, args) => {
-    await requireRole(ctx, "moderator");
 
     const category = await ctx.db.get(args.categoryId);
     if (!category) {
@@ -137,7 +131,6 @@ export const reorderCategories = mutation({
     categoryIds: v.array(v.id("categories")),
   },
   handler: async (ctx, args) => {
-    await requireSuperAdmin(ctx);
 
     // Update display order for each category
     await Promise.all(

@@ -8,7 +8,6 @@ export default defineSchema({
   categories: defineTable({
     name: v.string(),
     description: v.optional(v.string()),
-    emoji: v.optional(v.string()),
     isActive: v.boolean(),
     displayOrder: v.number(),
     createdAt: v.number(),
@@ -69,29 +68,16 @@ export default defineSchema({
     .index("by_round_and_category", ["roundId", "categoryId"])
     .index("by_nominee", ["nomineeId"]),
 
+  rateLimits: defineTable({
+    fingerprint: v.string(),
+    count: v.number(),
+    resetAt: v.number(),
+  }).index("by_fingerprint", ["fingerprint"]),
+
   // App settings (feature flags, config)
   settings: defineTable({
     key: v.string(), // e.g., "voting_enabled"
     value: v.any(), // Can store any JSON value
     updatedAt: v.number(),
   }).index("by_key", ["key"]),
-
-  // Voter tracking for rate limiting
-  voters: defineTable({
-    fingerprint: v.string(), // Browser fingerprint/IP hash
-    createdAt: v.number(),
-    lastVoteAt: v.optional(v.number()),
-    totalVotes: v.number(), // Lifetime vote count
-  }).index("by_fingerprint", ["fingerprint"]),
-
-  // Admin audit log
-  adminActions: defineTable({
-    userId: v.string(),
-    action: v.string(), // "create_category", "approve_nominee", etc.
-    targetId: v.union(v.id("categories"), v.id("nominees")),
-    metadata: v.optional(v.any()),
-    createdAt: v.number(),
-  })
-    .index("by_user", ["userId"])
-    .index("by_created", ["createdAt"]),
 });

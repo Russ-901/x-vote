@@ -150,7 +150,6 @@ export function CategoriesTable({
               </TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Description</TableHead>
-              <TableHead className="w-16 text-center">Emoji</TableHead>
               <TableHead className="w-20 text-center">Order</TableHead>
               <TableHead className="w-24 text-center">Status</TableHead>
               <TableHead className="w-32 text-center">Actions</TableHead>
@@ -197,10 +196,6 @@ export function CategoriesTable({
 
                   <TableCell className="text-muted-foreground">
                     {category.description || "-"}
-                  </TableCell>
-
-                  <TableCell className="text-center text-2xl">
-                    {category.emoji || "-"}
                   </TableCell>
 
                   <TableCell className="text-center">

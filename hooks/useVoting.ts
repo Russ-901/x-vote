@@ -6,7 +6,6 @@ import { VotingService } from "../lib/voting-service";
 import { toast } from "sonner";
 
 export function useVoting(voterId: string | null) {
-  // Queries
   const categories = useQuery(api.categories.list);
   const voterVotesRaw = useQuery(
     api.votes.getVoterVotes,

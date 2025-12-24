@@ -64,7 +64,7 @@ export function NomineeCard({
           {nominee.twitterDisplayName}
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          @{nominee.twitterHandle}
+          {nominee.twitterHandle}
         </p>
 
         <div className="mt-3 flex items-center justify-between">
@@ -86,7 +86,7 @@ export function NomineeCard({
           {isSelected ? (
             <>
               <Check className="mr-2 h-4 w-4" />
-              Voted ✓
+              Voted
             </>
           ) : (
             "Vote"

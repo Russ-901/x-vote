@@ -13,7 +13,6 @@ import type * as authorization from "../authorization.js";
 import type * as categories from "../categories.js";
 import type * as nominees from "../nominees.js";
 import type * as rateLimit from "../rateLimit.js";
-import type * as voters from "../voters.js";
 import type * as votes from "../votes.js";
 import type * as votingRounds from "../votingRounds.js";
 
@@ -29,7 +28,6 @@ declare const fullApi: ApiFromModules<{
   categories: typeof categories;
   nominees: typeof nominees;
   rateLimit: typeof rateLimit;
-  voters: typeof voters;
   votes: typeof votes;
   votingRounds: typeof votingRounds;
 }>;

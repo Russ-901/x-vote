@@ -73,11 +73,56 @@ export const nominate = mutation({
   },
 });
 
+// Get pending nominees (not approved)
+export const getPending = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("nominees")
+      .withIndex("by_approved", (q) => q.eq("isApproved", false))
+      .collect();
+  },
+});
+
 // Approve a nominee (admin only)
 export const approve = mutation({
   args: { nomineeId: v.id("nominees") },
   handler: async (ctx, args) => {
     await ctx.db.patch(args.nomineeId, { isApproved: true });
     return { success: true };
+  },
+});
+
+export const deleteNominee = mutation({
+  args: { nomineeId: v.id("nominees") },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.nomineeId);
+    return { success: true };
+  },
+});
+
+export const listAll = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("nominees")
+      .withIndex("by_approved") // Make sure this index exists
+      .collect();
+  },
+});
+
+export const getByIds = query({
+  args: {
+    nomineeIds: v.array(v.id("nominees")),
+  },
+  handler: async (ctx, args) => {
+    const nominees = await Promise.all(
+      args.nomineeIds.map(async (id) => {
+        return await ctx.db.get(id);
+      })
+    );
+
+    // Filter out any null results (in case an ID doesn't exist)
+    return nominees.filter((nominee) => nominee !== null);
   },
 });

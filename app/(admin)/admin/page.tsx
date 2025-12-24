@@ -31,7 +31,7 @@ export default async function AdminDashboard() {
             <Link href="/admin/categories/new">
               <Button className="w-full">Create New Category</Button>
             </Link>
-            <Link href="/admin/nominees/approve">
+            <Link href="/admin/nominees/pending">
               <Button variant="outline" className="w-full">
                 Approve Pending Nominees
               </Button>

@@ -4,22 +4,47 @@ import { v } from "convex/values";
 // Cast a vote (with automatic duplicate handling)
 export const castVote = mutation({
   args: {
-    nomineeId: v.id("nominees"),
     categoryId: v.id("categories"),
+    nomineeId: v.id("nominees"),
     voterId: v.string(),
-    voterTwitterHandle: v.optional(v.string()),
   },
+  
+  
+
   handler: async (ctx, args) => {
-    // Check if voter exists and can vote
-    const voter = await ctx.db
-      .query("voters")
+
+    const now = Date.now();
+    const windowMs = 24 * 60 * 60 * 1000; // 24 hours
+
+    // ✅ Use database instead of storage for rate limiting
+    const rateLimit = await ctx.db
+      .query("rateLimits")
       .withIndex("by_fingerprint", (q) => q.eq("fingerprint", args.voterId))
       .first();
 
-    if (!voter) {
-      throw new Error("Invalid voter");
+    if (!rateLimit || now >= rateLimit.resetAt) {
+      // New window - create or update
+      if (rateLimit) {
+        await ctx.db.patch(rateLimit._id, {
+          count: 1,
+          resetAt: now + windowMs,
+        });
+      } else {
+        await ctx.db.insert("rateLimits", {
+          fingerprint: args.voterId,
+          count: 1,
+          resetAt: now + windowMs,
+        });
+      }
+    } else if (rateLimit.count >= 10) {
+      throw new Error("Rate limit exceeded. You can vote 10 times per day.");
+    } else {
+      // Increment existing counter
+      await ctx.db.patch(rateLimit._id, {
+        count: rateLimit.count + 1,
+      });
     }
-
+    
     // Check if user already voted in this category
     const existingVote = await ctx.db
       .query("votes")
@@ -51,7 +76,7 @@ export const castVote = mutation({
       nomineeId: args.nomineeId,
       categoryId: args.categoryId,
       voterId: args.voterId,
-      voterTwitterHandle: args.voterTwitterHandle,
+      //voterTwitterHandle: args.voterTwitterHandle,
       createdAt: Date.now(),
     });
 
@@ -62,12 +87,6 @@ export const castVote = mutation({
         voteCount: nominee.voteCount + 1,
       });
     }
-
-    // Update voter's last vote time and total
-    await ctx.db.patch(voter._id, {
-      lastVoteAt: Date.now(),
-      totalVotes: (voter.totalVotes || 0) + 1,
-    });
 
     return { success: true, message: "Vote cast successfully", voteId };
   },
@@ -128,10 +147,12 @@ export const getLeaderboard = query({
       .query("nominees")
       .filter((q) => q.eq(q.field("categoryId"), args.categoryId))
       .collect();
-    
-    const sorted = nominees.sort((a, b) => (b.voteCount || 0) - (a.voteCount || 0));
+
+    const sorted = nominees.sort(
+      (a, b) => (b.voteCount || 0) - (a.voteCount || 0)
+    );
     const limit = args.limit || 10;
-    
+
     return sorted.slice(0, limit).map((nominee, index) => ({
       nominee,
       votes: nominee.voteCount,
@@ -140,4 +161,3 @@ export const getLeaderboard = query({
     }));
   },
 });
-
